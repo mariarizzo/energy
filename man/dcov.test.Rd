@@ -47,6 +47,32 @@ distance matrices are computed internally.
 Similarly, the \code{dcor} test statistic is based on the normalized
 coefficient, the distance correlation. (See the manual page for \code{dcor}.)
 
+The p-value is \eqn{(1 + M)/(1 + R)}, where \eqn{M} is the number of
+permutation replicates of the statistic that are greater than or equal to
+the observed statistic. With discrete or rounded data many replicates can
+be exactly equal to the observed statistic, and these ties must be counted.
+Ordinary floating point addition can make two equal sums differ in their
+last digits, so that ties are missed and the p-value is too small. To avoid
+this, the row means, the grand mean, and the sums of products of the
+centered distances are computed without rounding error from addition
+whenever the comparison with the observed statistic is close, and a
+replicate is counted when its sum of products is within
+\eqn{4 \epsilon L} of the observed sum or above it, where
+\eqn{\epsilon} is \code{.Machine$double.eps} and \eqn{L} is the square
+root of the product of the sums of squares of the two centered distance
+matrices. \code{dcor.test} reports the same p-value as \code{dcov.test},
+because the two statistics differ by a factor that does not change under
+permutation.
+
+Ties can still be missed when the data are decimal values far from zero,
+for example \code{x = c(100.1, 100.2, ..., 100.6)}. Such values are not
+stored exactly, and two distances that are equal in exact arithmetic, such
+as 100.2 - 100.1 and 100.3 - 100.2, are already unequal when they are
+computed. Converting such data to whole numbers before the test, for
+example with \code{round(10 * x)}, avoids this, and does not change the
+test, because the distance correlation is unchanged when the data are
+multiplied by a positive constant.
+
 Distance correlation is a new measure of dependence between random
 vectors introduced by Szekely, Rizzo, and Bakirov (2007).
 For all distributions with finite first moments, distance

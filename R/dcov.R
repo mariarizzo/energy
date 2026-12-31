@@ -82,7 +82,11 @@ dcor.test <-
     
     if (R > 0) {
       DCORreps <- sqrt(DCOVreplicates / n) / sqrt(dvarX * dvarY)
-      p.value <- (1 + sum(DCORreps >= DCORteststat)) / (1 + R)
+      # dCor is dCov divided by a constant that no permutation changes, so
+      # the two tests count the same replicates. The C code compares the
+      # sums before any division or square root, where ties are still
+      # ties, so we reuse its count.
+      p.value <- RESULT$p.value
     } else {
       p.value <- NA
       DCORreps <- NA
