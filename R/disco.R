@@ -47,7 +47,7 @@ disco <- function(x, factors, distance = FALSE, index = 1, R,
       b <- boot::boot(data = dst, statistic = .disco1stat, sim = "permutation",
                       R = R, trt = trt)
       stats[j, 5] <- b$t0
-      stats[j, 6] <- (sum(b$t > b$t0) + 1)/(R + 1)
+      stats[j, 6] <- .perm_pvalue(b$t0, b$t)
     } else {
       stats[j, 5] <- .disco1stat(dst, i = 1:nrow(dst), trt = trt)
       stats[j, 6] <- NA
@@ -108,7 +108,7 @@ disco.between <- function(x, factors, distance = FALSE, index = 1, R) {
                     R = R, trt = trt)
     between <- b$t0
     reps <- b$t
-    pval <- (1+sum(reps > between)) / (R+1)
+    pval <- .perm_pvalue(between, reps)
   } else {
     between <- .disco1Bstat(dst, i = 1:nrow(dst), trt = trt)
     pval <- NA

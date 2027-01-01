@@ -8,6 +8,7 @@
 
 #include <R.h>
 #include <Rmath.h>
+#include <float.h>
 
 void   ksampleEtest(double *x, int *byrow, int *nsamples, int *sizes, int *dim,
             int *R, double *e0, double *e, double *pval);
@@ -113,6 +114,7 @@ void ksampleEtest(double *x, int *byrow,
     int    B = (*R), K = (*nsamples), d=(*dim), N;
     int    *perm;
     double **data, **D;
+    double s, tol;
 
     N = 0;
     for (k=0; k<K; k++)
@@ -139,9 +141,26 @@ void ksampleEtest(double *x, int *byrow,
         for (b=0; b<B; b++) {
             permute(perm, N);
             e[b] = multisampleE(D, K, sizes, perm);
-            if ((*e0) < e[b]) ek++;
         }
         PutRNGstate();
+        /* Count the replicates that are greater than or equal to the
+           observed statistic. A replicate that ties it must be counted,
+           or the p-value is too small. Two statistics that are equal in
+           exact arithmetic can differ in their last digits, so a
+           replicate also counts when it is below *e0 by at most
+           tol * s. The scale s is the larger of |*e0| and the mean
+           absolute replicate, because *e0 can be 0 in exact arithmetic
+           and a rounding error when computed. tol is the square root
+           of DBL_EPSILON, as in .perm_pvalue() in R/perm-pvalue.R. */
+        s = 0.0;
+        for (b=0; b<B; b++)
+            s += fabs(e[b]);
+        s /= (double) B;
+        if (fabs(*e0) > s)
+            s = fabs(*e0);
+        tol = sqrt(DBL_EPSILON) * s;
+        for (b=0; b<B; b++)
+            if (e[b] >= (*e0) - tol) ek++;
         (*pval) = ((double) (ek + 1)) / ((double) (B + 1));
     }
 

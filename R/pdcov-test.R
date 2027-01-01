@@ -30,7 +30,7 @@ pdcov.test <- function(x, y, z, R) {
     })
 
     replicates <- n * reps
-    pval <- (1 + sum(replicates > teststat)) / (1 + R)
+    pval <- .perm_pvalue(teststat, replicates)
     #df <- n * (n-3) / 2 - 2
   } else {
     pval <- NA
