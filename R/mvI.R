@@ -35,7 +35,7 @@ mvI.test<-
     names(stat) <- "n I^2"
     dataname <- paste("x (",n," by ",ncol(x), "), y(",n," by ", ncol(y), "), replicates ", R, sep="")
     if (R > 0) {
-      p.value = (1 + sum(stats[-1] > est)) / (R+1)
+      p.value = .perm_pvalue(unname(est), stats[-1])
     } else {
       p.value = NA
     }

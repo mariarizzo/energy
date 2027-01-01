@@ -15,7 +15,7 @@ function(x, R) {
   b <- boot::boot(x, bootfn, sim="permutation", R=R)
   t0 <- sum(b$t0)
   tp <- rowSums(b$t)
-  pval <- (1 + sum(tp > t0)) / (R + 1)
+  pval <- .perm_pvalue(t0, tp)
   estimate <- round(b$t0, 3)
   names(t0) <- "Sum(R*)"
   names(estimate) <- paste0("R*", 1:length(b$t0))
